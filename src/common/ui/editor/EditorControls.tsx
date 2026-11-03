@@ -1,8 +1,13 @@
 import React, { useEffect, useState } from "react";
+import { unexpectedErrorHandler } from "@common/util/error";
 
 interface TextEditorControlsProps {
     allowSaving: boolean;
-    onSave?: () => void;
+    /**
+     * Called when the save button is clicked. May return a promise resolving
+     * to false to indicate that the save was cancelled.
+     */
+    onSave?: () => void | Promise<boolean>;
 }
 
 const EditorControls: React.FC<TextEditorControlsProps> = ({
@@ -23,9 +28,17 @@ const EditorControls: React.FC<TextEditorControlsProps> = ({
 
     const [saving, setSaving] = useState(false);
 
-    const save = () => {
+    const save = async () => {
         setSaving(true);
-        if (onSave) onSave();
+        if (onSave) {
+            try {
+                const result = await onSave();
+                if (result === false) setSaving(false);
+            } catch (e) {
+                setSaving(false);
+                throw e;
+            }
+        }
     };
 
     const handleMessage = (e: MessageEvent) => {
@@ -47,7 +60,9 @@ const EditorControls: React.FC<TextEditorControlsProps> = ({
             {allowSaving && (
                 <button
                     className="btn btn-primary float-end"
-                    onClick={save}
+                    onClick={() => {
+                        save().catch(unexpectedErrorHandler("Failed to save"));
+                    }}
                     disabled={saving}
                 >
                     {saving ? (
