@@ -5,6 +5,10 @@ import { TextEditorData } from "./TextEditor";
 import { unexpectedErrorHandler } from "@common/util/error";
 import { findTextMateLanguage } from "./syntax/languages";
 
+function getLanguageOverride(path: string): string | undefined {
+    if (path.toLowerCase().endsWith(".mcmeta")) return "json";
+}
+
 const MonacoEditor: React.FC<TextEditorData> = ({
     text,
     absolutePath,
@@ -18,7 +22,8 @@ const MonacoEditor: React.FC<TextEditorData> = ({
             const uri = Uri.file(absolutePath);
             const model = monacoEditor.createModel(
                 text,
-                null, // auto detect language from uri (file extention)
+                // undefined = auto detect language from uri (file extention)
+                getLanguageOverride(absolutePath),
                 uri,
             );
 
