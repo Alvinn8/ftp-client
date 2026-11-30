@@ -24,10 +24,10 @@ export default defineConfig({
     },
     resolve: {
         alias: {
-            "@common": resolve(__dirname, "src", "common"),
-            "@protocol": resolve(__dirname, "src", "protocol"),
-            "@web": resolve(__dirname, "src", "web"),
-            "@server": resolve(__dirname, "src", "server"),
+            "@common": resolve(import.meta.dirname, "src", "common"),
+            "@protocol": resolve(import.meta.dirname, "src", "protocol"),
+            "@web": resolve(import.meta.dirname, "src", "web"),
+            "@server": resolve(import.meta.dirname, "src", "server"),
         },
     },
     define: {
@@ -38,22 +38,26 @@ export default defineConfig({
     build: {
         rollupOptions: {
             input: {
-                main: resolve(__dirname, "index.html"),
+                main: resolve(import.meta.dirname, "index.html"),
                 monacoTextEditor: resolve(
-                    __dirname,
+                    import.meta.dirname,
                     "editor",
                     "text",
                     "monaco.html",
                 ),
                 codemirrorTextEditor: resolve(
-                    __dirname,
+                    import.meta.dirname,
                     "editor",
                     "text",
                     "codemirror.html",
                 ),
-                imageEditor: resolve(__dirname, "editor", "image.html"),
-                nbtEditor: resolve(__dirname, "editor", "nbt.html"),
-                logEditor: resolve(__dirname, "editor", "log.html"),
+                imageEditor: resolve(
+                    import.meta.dirname,
+                    "editor",
+                    "image.html",
+                ),
+                nbtEditor: resolve(import.meta.dirname, "editor", "nbt.html"),
+                logEditor: resolve(import.meta.dirname, "editor", "log.html"),
             },
         },
     },
