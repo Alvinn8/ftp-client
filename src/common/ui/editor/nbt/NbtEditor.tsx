@@ -11,6 +11,7 @@ import { formatError, unexpectedErrorHandler } from "@common/util/error";
 const NbtEditor = () => {
     const [nbt, setNbt] = useState<NbtData>(null);
     const [allowSaving, setAllowSaving] = useState(false);
+    const [showUnsupportedWarning, setShowUnsupportedWarning] = useState(false);
 
     useEffect(() => {
         const data = window["nbtEditorData"];
@@ -22,6 +23,7 @@ const NbtEditor = () => {
         const read = async () => {
             setNbt(await readNbt(data.blob));
             setAllowSaving(data.allowSaving);
+            setShowUnsupportedWarning(!!data.showUnsupportedWarning);
         };
         read().catch(unexpectedErrorHandler("Failed to Read NBT"));
         document.title = data.title;
@@ -57,7 +59,7 @@ const NbtEditor = () => {
                     <span className="badge bg-secondary mt-3">
                         {editionText(nbt)}
                     </span>
-                    {!allowSaving && (
+                    {showUnsupportedWarning && (
                         <div
                             className="text-bg-warning rounded p-2 my-3"
                             style={{ maxWidth: "400px", fontSize: "0.75em" }}

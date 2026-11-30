@@ -353,10 +353,13 @@ export async function openNbtEditor(folderEntry: FolderEntry) {
     }
 
     const readOnly = useSession.getState().getSession().isReadOnly();
-    const allowSaving =
-        fileInfo.allowSaving &&
-        !readOnly &&
-        (await validateNbtParsing(fileInfo.blob, nbt));
+    const canSave = fileInfo.allowSaving && !readOnly;
+    // Only validate parsing when saving would otherwise be possible. If the
+    // parser can not reproduce the file identically, saving is disabled as a
+    // safety precaution and a warning is shown to the user.
+    const parsingFailed =
+        canSave && !(await validateNbtParsing(fileInfo.blob, nbt));
+    const allowSaving = canSave && !parsingFailed;
 
     const wind = openWindow(folderEntry.name, "editor/nbt.html", folderEntry);
 
@@ -383,6 +386,7 @@ export async function openNbtEditor(folderEntry: FolderEntry) {
     wind["nbtEditorData"] = {
         blob: fileInfo.blob,
         allowSaving: allowSaving,
+        showUnsupportedWarning: parsingFailed,
         title: "Editing " + folderEntry.name,
     };
 }
