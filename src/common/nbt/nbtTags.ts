@@ -20,6 +20,11 @@ export abstract class NbtTag {
      * @param writer The writer to write to.
      */
     abstract write(writer: NbtWriter): void;
+
+    /**
+     * Get this tas as stringified NBT.
+     */
+    abstract toSNBT(): string;
 }
 
 export class NbtCompound extends NbtTag {
@@ -108,6 +113,19 @@ export class NbtCompound extends NbtTag {
         this.data[key] = newTag;
         this.orderedKeys.push(key);
     }
+
+    toSNBT(): string {
+        let str = "{";
+        for (const key of this.orderedKeys) {
+            const tag = this.data[key];
+            str += JSON.stringify(key) + ":" + tag.toSNBT() + ",";
+        }
+        if (this.orderedKeys.length > 0) {
+            str = str.slice(0, -1);
+        }
+        str += "}";
+        return str;
+    }
 }
 
 export class NbtList extends NbtTag {
@@ -167,6 +185,19 @@ export class NbtList extends NbtTag {
         }
         this.data.push(tag);
     }
+
+    toSNBT(): string {
+        let str = "[";
+        for (let i = 0; i < this.data.length; i++) {
+            const tag = this.data[i];
+            str += tag.toSNBT() + ",";
+        }
+        if (this.data.length > 0) {
+            str = str.slice(0, -1);
+        }
+        str += "]";
+        return str;
+    }
 }
 
 export const NbtEnd: NbtTag = {
@@ -174,6 +205,9 @@ export const NbtEnd: NbtTag = {
         throw new Error("end tags do not have a payload");
     },
     write(writer: NbtWriter) {
+        throw new Error("end tags do not have a payload");
+    },
+    toSNBT(): string {
         throw new Error("end tags do not have a payload");
     },
 };
@@ -187,6 +221,10 @@ export class NbtString extends NbtTag {
 
     write(writer: NbtWriter): void {
         writer.writeString(this.value);
+    }
+
+    toSNBT(): string {
+        return JSON.stringify(this.value);
     }
 }
 
@@ -342,6 +380,10 @@ export class NbtByte extends NumberNbtTag {
     getTypeChar(): string {
         return "b";
     }
+
+    toSNBT(): string {
+        return this.value.toString() + "b";
+    }
 }
 
 export class NbtShort extends NumberNbtTag {
@@ -361,6 +403,10 @@ export class NbtShort extends NumberNbtTag {
 
     getTypeChar(): string {
         return "s";
+    }
+
+    toSNBT(): string {
+        return this.value.toString() + "s";
     }
 }
 
@@ -382,6 +428,10 @@ export class NbtInt extends NumberNbtTag {
     getTypeChar(): string {
         return null;
     }
+
+    toSNBT(): string {
+        return this.value.toString();
+    }
 }
 
 export class NbtLong extends NumberNbtTag {
@@ -401,6 +451,10 @@ export class NbtLong extends NumberNbtTag {
 
     getTypeChar(): string {
         return "L";
+    }
+
+    toSNBT(): string {
+        return this.value.toString() + "L";
     }
 }
 
@@ -422,6 +476,10 @@ export class NbtFloat extends NumberNbtTag {
     getTypeChar(): string {
         return "f";
     }
+
+    toSNBT(): string {
+        return this.value.toString() + "f";
+    }
 }
 
 export class NbtDouble extends NumberNbtTag {
@@ -441,5 +499,9 @@ export class NbtDouble extends NumberNbtTag {
 
     getTypeChar(): string {
         return "d";
+    }
+
+    toSNBT(): string {
+        return this.value.toString() + "d";
     }
 }

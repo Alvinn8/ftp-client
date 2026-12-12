@@ -15,6 +15,7 @@ import {
     NbtLongArray,
     NbtShort,
     NbtString,
+    NbtTag,
     NumberNbtTag,
 } from "@common/nbt/nbtTags";
 import { copyToClipboard } from "@common/util/utils";
@@ -30,6 +31,17 @@ export type ListParentData = {
     reRenderUi: () => void;
 };
 export type ParentData = CompoundParentData | ListParentData | null;
+
+function commonContextMenu(tag: NbtTag) {
+    return [
+        {
+            name: "Copy to Clipboard as SNBT",
+            handler: () => {
+                copyToClipboard(tag.toSNBT());
+            },
+        },
+    ];
+}
 
 function contextMenuForParent(parent: ParentData) {
     if (parent == null) {
@@ -229,6 +241,7 @@ export function contextMenuForString(
                     copyToClipboard(tag.value);
                 },
             },
+            ...commonContextMenu(tag),
             ...contextMenuForParent(parent),
         ],
     };
@@ -296,6 +309,7 @@ export function contextMenuForNumber(
                     );
                 },
             },
+            ...commonContextMenu(tag),
             ...contextMenuForParent(parent),
         ],
     };
@@ -363,6 +377,7 @@ export function contextMenuForArray(
                     copyToClipboard(tag.toSNBT());
                 },
             },
+            ...commonContextMenu(tag),
             ...contextMenuForParent(parent),
         ],
     };
@@ -411,6 +426,7 @@ export function contextMenuForCompound(
                     );
                 },
             },
+            ...commonContextMenu(tag),
             ...contextMenuForParent(parent),
         ],
     };
@@ -466,6 +482,7 @@ export function contextMenuForList(
                     );
                 },
             },
+            ...commonContextMenu(tag),
             ...contextMenuForParent(parent),
         ],
     };
