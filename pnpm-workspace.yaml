@@ -5,6 +5,6 @@ allowBuilds:
     unrs-resolver: true
 
 overrides:
-    # monaco-editor 0.57.0 pins dompurify 3.4.15 (GHSA-cg2g-xh64-v4q7, GHSA-mrv2-3pqr-j5jr).
-    # Remove once monaco-editor releases a version depending on >=3.4.17.
-    "monaco-editor>dompurify": ^3.4.17
+    # monaco-editor (<=0.58.0) pins vulnerable dompurify versions (GHSA-cg2g-xh64-v4q7, GHSA-mrv2-3pqr-j5jr, GHSA-hrxw-jjj6-2g2j).
+    # Remove once monaco-editor releases a version depending on >=3.5.0.
+    "monaco-editor>dompurify": ^3.5.0
